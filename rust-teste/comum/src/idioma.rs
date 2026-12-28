@@ -28,7 +28,8 @@ pub const VI: usize = 12; // vietnamita (tiếng Việt), PR #277
 pub const AR: usize = 13; // árabe (العربية): texto da direita para a esquerda (cjk::format, rtl())
 pub const ZHTW: usize = 14; // chinês tradicional (繁體中文, zh-TW)
 pub const SK: usize = 15; // slovenčina
-pub const COUNT: usize = 16;
+pub const CS: usize = 16; // čeština
+pub const COUNT: usize = 17;
 
 pub struct Info {
     pub code: &'static str,
@@ -53,12 +54,13 @@ pub const INFO: [Info; COUNT] = [
     Info { code: "ar", locale: "ar-EG", native: "العربية" },
     Info { code: "zh-tw", locale: "zh-TW", native: "繁體中文" },
     Info { code: "sk", locale: "sk-SK", native: "Slovenčina" },
+    Info { code: "cs", locale: "cs-CZ", native: "Čeština" },
 ];
-pub const MENU_ORDER: [usize; COUNT] = [EN, PT, ES, FR, DE, IT, PL, SK, RU, TR, VI, AR, JA, KO, ZH, ZHTW];
+pub const MENU_ORDER: [usize; COUNT] = [EN, PT, ES, FR, DE, IT, PL, SK, CS, RU, TR, VI, AR, JA, KO, ZH, ZHTW];
 
 static LANG: Global<Option<usize>> = Global::new(None);
 static DICTS: Global<[Option<HashMap<&'static str, &'static str>>; COUNT]> =
-    Global::new([None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None]);
+    Global::new([const { None }; COUNT]);
 
 pub fn from_code(c: &str) -> usize {
     let c = c.to_lowercase().replace('_', "-");
@@ -132,6 +134,7 @@ fn tabela(l: usize) -> Option<&'static [(&'static str, &'static str)]> {
         AR => gen::T_AR,
         ZHTW => gen::T_ZH_TW,
         SK => gen::T_SK,
+        CS => gen::T_CS,
         _ => return None,
     })
 }
@@ -228,6 +231,8 @@ const PADROES: [[&str; 5]; COUNT] = [
     ["M'月'd'日' dddd", "M'月'd'日' ddd", "yyyy'年'M'月'd'日'", "yyyy'年'M'月'", "yyyy'年'M'月'd'日'"],
     // sk: "pondelok 14. decembra"
     ["dddd d. MMMM", "ddd d. MMM", "d. MMMM yyyy", "MMMM yyyy", "d. M. yyyy"],
+    // cs: "pondělí 14. prosince"
+    ["dddd d. MMMM", "ddd d. MMM", "d. MMMM yyyy", "MMMM yyyy", "d. M. yyyy"],
 ];
 
 pub fn date_pattern(kind: usize) -> &'static str {
@@ -321,6 +326,7 @@ pub fn compass(k: usize) -> &'static str {
         ["B", "Đ", "N", "T"],
         ["ش", "ق", "ج", "غ"],
         ["北", "東", "南", "西"],
+        ["S", "V", "J", "Z"],
         ["S", "V", "J", "Z"],
     ];
     C[current()][k & 3]
